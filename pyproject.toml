@@ -1,6 +1,6 @@
 [project]
 name = "water-column-sonar-processing"
-version = "26.11.2"
+version = "26.12.0"
 authors = [
     { name = "Rudy Klucik", email = "rudy.klucik@noaa.gov" },
 ]
@@ -8,7 +8,12 @@ maintainers = [
     { name = "Rudy Klucik", email = "rudy.klucik@noaa.gov" },
 ]
 description = "Processing Tool for Water Column Sonar Data"
-keywords = ["ocean", "sonar", "water column", "zarr"]
+keywords = [
+    "noaa",
+    "oceanography",
+    "water column",
+    "sonar",
+]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Programming Language :: Python"
@@ -53,8 +58,6 @@ dependencies = [
 [dependency-groups]
 dev = [
     "bandit[toml]",
-    "build",
-    "pip",
     "pooch",
     "pre-commit",
     "pytest",

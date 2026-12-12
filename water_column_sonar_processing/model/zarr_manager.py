@@ -2,6 +2,7 @@ import os
 from importlib import metadata
 from typing import Optional, Any
 
+import echopype as ep
 import numpy as np
 import xarray as xr
 import zarr
@@ -296,6 +297,9 @@ class ZarrManager:
             root.attrs["processing_software_version"] = metadata.version(
                 "water-column-sonar-processing"
             )
+            #
+            root.attrs["echopype_version"] = ep.__version__
+            #
             root.attrs["processing_software_time"] = Timestamp.get_timestamp()
             #
             root.attrs["calibration_status"] = calibration_status
