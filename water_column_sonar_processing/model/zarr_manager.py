@@ -1,6 +1,6 @@
 import os
 from importlib import metadata
-from typing import Optional, Any
+from typing import Any
 
 import echopype as ep
 import numpy as np
@@ -291,20 +291,16 @@ class ZarrManager:
             root.attrs["ship_name"] = ship_name
             root.attrs["cruise_name"] = cruise_name
             root.attrs["sensor_name"] = sensor_name
-            #
             root.attrs["processing_software_name"] = Coordinates.PROJECT_NAME.value
             # NOTE: for the version to be parsable you need to build the python package locally first.
             root.attrs["processing_software_version"] = metadata.version(
                 "water-column-sonar-processing"
             )
-            #
+            # add version of echopype used
             root.attrs["echopype_version"] = ep.__version__
-            #
             root.attrs["processing_software_time"] = Timestamp.get_timestamp()
-            #
             root.attrs["calibration_status"] = calibration_status
             root.attrs["tile_size"] = Constants.TILE_SIZE.value
-            #
             return zarr_path
         except Exception as err:
             raise RuntimeError(f"Problem trying to create zarr store, {err}")
@@ -642,7 +638,7 @@ class ZarrManager:
         cruise_name: str,
         sensor_name: str,
         output_bucket_name: str,
-        endpoint_url: Optional[str] = None,
+        endpoint_url: str | None = None,
     ) -> Array[Any] | Group:
         # Mounts a Zarr store using pythons Zarr implementation. The mounted store
         #  will have read/write privileges so that store can be updated.
@@ -675,7 +671,7 @@ class ZarrManager:
         file_name_stem: str,
         bucket_name: str,
         # level: str, # TODO: add level
-        endpoint_url: Optional[str] = None,  # needed for moto testing
+        endpoint_url: str | None = None,  # needed for moto testing
     ) -> xr.Dataset:
         print("Opening L1 Zarr store in S3 with Xarray.")
         try:
@@ -704,7 +700,7 @@ class ZarrManager:
         cruise_name: str,
         sensor_name: str,
         bucket_name: str,
-        endpoint_url: Optional[str] = None,  # needed for moto testing
+        endpoint_url: str | None = None,  # needed for moto testing
     ) -> xr.Dataset:
         print("Opening L2 Zarr store in S3 with Xarray.")
         try:

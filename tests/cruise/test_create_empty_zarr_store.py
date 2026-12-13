@@ -158,7 +158,7 @@ def test_create_empty_zarr_store(create_empty_zarr_test_path, moto_server):
     ]
     water_level = 0.0
 
-    for iii in range(0, len(file_name)):
+    for iii in range(len(file_name)):
         dynamo_db_manager.update_item(
             table_name=table_name,
             key={
@@ -243,8 +243,7 @@ def test_create_empty_zarr_store(create_empty_zarr_test_path, moto_server):
 
     # --- Open with Zarr --- #
     root = zarr.open(store=zarr_store, mode="r", zarr_format=3)
-    # print(root.info)
-    assert root.attrs["echopype_version"] is not None
+    assert len(root.attrs["echopype_version"].split(".")) == 3
 
     assert root["Sv"].shape == (5001, 89911, 4)
     assert root["time"].attrs["units"] == "nanoseconds since 1970-01-01"
