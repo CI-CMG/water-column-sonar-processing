@@ -142,6 +142,7 @@ def test_upload_nodd_file(s3_manager_test_path):
 @mock_aws
 def test_upload_files_with_thread_pool_executor(s3_manager_test_path):
     test_bucket_name = os.environ.get("OUTPUT_BUCKET_NAME")
+    assert test_bucket_name is not None
 
     s3_manager = S3Manager()
     s3_manager.create_bucket(bucket_name=test_bucket_name)
@@ -173,6 +174,7 @@ def test_upload_files_with_thread_pool_executor(s3_manager_test_path):
 @mock_aws
 def test_upload_zarr_store_to_s3(s3_manager_test_path):
     test_bucket_name = os.environ.get("OUTPUT_BUCKET_NAME")
+    assert test_bucket_name is not None
 
     s3_manager = S3Manager()
     s3_manager.create_bucket(bucket_name=test_bucket_name)
@@ -196,6 +198,7 @@ def test_upload_zarr_store_to_s3(s3_manager_test_path):
 @mock_aws
 def test_upload_file(s3_manager_test_path):
     test_bucket_name = os.environ.get("OUTPUT_BUCKET_NAME")
+    assert test_bucket_name is not None
 
     s3_manager = S3Manager()
     s3_manager.create_bucket(bucket_name=test_bucket_name)
@@ -221,6 +224,7 @@ def test_upload_file(s3_manager_test_path):
 @mock_aws
 def test_check_if_object_exists(s3_manager_test_path):
     test_bucket_name = os.environ.get("OUTPUT_BUCKET_NAME")
+    assert test_bucket_name is not None
 
     s3_manager = S3Manager()
     s3_manager.create_bucket(bucket_name=test_bucket_name)
@@ -346,14 +350,15 @@ def test_get_object_as_file(s3_manager_test_path, tmp_path):
 @mock_aws
 def test_get_object_as_stream(s3_manager_test_path):
     s3_manager = S3Manager()
-
     test_bucket_name = "test_bucket"
 
     s3_manager.create_bucket(bucket_name=test_bucket_name)
 
     print(s3_manager.list_buckets())
 
-    body = open(s3_manager_test_path.joinpath("HB0707.zarr/foo"), "r").read()
+    with open(str(s3_manager_test_path.joinpath("HB0707.zarr/foo")), "r") as fp:
+        body = fp.read()
+
     s3_manager.put(
         bucket_name=test_bucket_name,
         key="level_2/Henry_B._Bigelow/HB0707/EK60/HB0707.zarr/foo",
@@ -459,7 +464,7 @@ def test_delete_nodd_object(s3_manager_test_path):
     # zarr_prefix = os.path.join("level_2", "Henry_B._Bigelow", "HB0707", "EK60")
     # child_objects = s3_manager.get_child_objects(
     #     bucket_name=test_bucket_name,
-    #     sub_prefix=zarr_prefix,
+    #     sub_prefix=zarr_prefix
     # )
     s3_manager.delete_nodd_object(
         bucket_name=test_bucket_name,
@@ -478,7 +483,9 @@ def test_put(s3_manager_test_path):
     s3_manager.create_bucket(bucket_name=test_bucket_name)
     print(s3_manager.list_buckets())
 
-    body = open(s3_manager_test_path.joinpath("HB0707.zarr/.zmetadata"), "r").read()
+    with open(s3_manager_test_path.joinpath("HB0707.zarr/.zmetadata"), "r") as fp:
+        body = fp.read()
+
     s3_manager.put(
         bucket_name=test_bucket_name,
         key="level_2/Henry_B._Bigelow/HB0707/EK60/HB0707.zarr/.zmetadata",

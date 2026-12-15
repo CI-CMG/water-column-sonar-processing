@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import fiona
 import geopandas as gpd
 import numpy as np
@@ -108,10 +110,10 @@ class PMTileGeneration:
                 data=df[["id", "ship_name", "cruise_name", "sensor_name"]],
                 geometry=df["geom"],
                 crs="EPSG:4326",
-            )
+            )  # ty: ignore[no-matching-overload]
             print(gps_gdf)
             # {'DXF': 'rw', 'CSV': 'raw', 'OpenFileGDB': 'raw', 'ESRIJSON': 'r', 'ESRI Shapefile': 'raw', 'FlatGeobuf': 'raw', 'GeoJSON': 'raw', 'GeoJSONSeq': 'raw', 'GPKG': 'raw', 'GML': 'rw', 'OGR_GMT': 'rw', 'GPX': 'rw', 'MapInfo File': 'raw', 'DGN': 'raw', 'S57': 'r', 'SQLite': 'raw', 'TopoJSON': 'r'}
-            if "GeoJSON" not in fiona.supported_drivers.keys():
+            if "GeoJSON" not in fiona.supported_drivers:
                 raise RuntimeError("Missing GeoJSON driver")
 
             gps_gdf.set_index("id", inplace=True)
@@ -127,7 +129,7 @@ class PMTileGeneration:
             columns=["id", "ship", "cruise", "sensor", "geometry"],
             geometry="geometry",
             crs="EPSG:4326",
-        )
+        )  # ty: ignore[no-matching-overload]
         for iii, geom in enumerate(geoms):
             gps_gdf.loc[iii] = (
                 iii,
@@ -138,7 +140,7 @@ class PMTileGeneration:
             )
         gps_gdf.set_index("id", inplace=True)
         gps_gdf.to_file(
-            filename="dataset.geojson",
+            filename=Path("dataset.geojson"),
             driver="GeoJSON",
             engine="fiona",  # or "pyogrio"
             layer_options={"ID_GENERATE": "YES"},

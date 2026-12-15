@@ -26,12 +26,11 @@ license-files = ["LICENSE"]
 # uv sync --all-groups --upgrade
 dependencies = [
     "boto3",
-    "boto3-stubs",
+    "boto3-stubs~=1.43.117",
     "botocore",
     "build",
     "echopype",
     "fiona",
-    #    "gdal[numpy]",
     "geopandas",
     "importlib",
     "mock",

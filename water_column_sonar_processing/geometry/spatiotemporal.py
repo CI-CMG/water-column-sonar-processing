@@ -1,7 +1,6 @@
+import geopandas as gpd
 import numpy as np
 import pandas as pd
-from geopandas import GeoDataFrame
-from shapely.geometry import Point
 
 from water_column_sonar_processing.model import ZarrManager
 
@@ -35,15 +34,13 @@ class Spatiotemporal:
         try:
             # fix times
             times = np.array([np.datetime64(int(i), "ns") for i in times_ns])
-            geometry = [Point(xy) for xy in zip(longitudes, latitudes)]
-            points_df = GeoDataFrame(
-                data=pd.DataFrame(data={"geometry": geometry}),
-                crs="EPSG:4326",
-            )
+            xy = gpd.GeoSeries.from_xy(x=longitudes, y=latitudes, crs="EPSG:4326")
+            points_df = gpd.GeoDataFrame(crs="EPSG:4326", geometry=xy)  # ty: ignore[no-matching-overload]
             # Conversion to a rectilinear projection coordinate system where distance can be calculated with pythagorean theorem
             # EPSG:4087, WGS 84 / World Equidistant Cylindrical
             # https://epsg.io/4087
             points_df.to_crs(epsg=4087, inplace=True)
+            # noinspection bad-argument-type
             distance_diffs = points_df.distance(points_df.geometry.shift())
             distance_diffs[0] = distance_diffs[1]  # missing first datapoint, backfill
             # Issue: np.max(distance_diffs) = 3397 meters

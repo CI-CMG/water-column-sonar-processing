@@ -91,19 +91,20 @@ def test_zarr_manager():
 
     # TODO: copy to s3 bucket...
 
-    cruise_zarr = zarr.open(
+    cruise_zarr = zarr.open_group(
         store=f"{tempdir.name}/{cruise_name}.zarr",
         mode="r+",
-        zarr_format=3,
+        # zarr_format=3,
     )
     print(cruise_zarr.info)
 
-    assert cruise_zarr["Sv"].shape == (
+    sv = cruise_zarr.get_array("Sv")
+    assert sv.shape == (
         1251,
         1201,
         len(frequencies),
     )  # (depth, time, frequency)
-    assert cruise_zarr["Sv"].chunks == (
+    assert sv.chunks == (
         Constants.TILE_SIZE.value,
         Constants.TILE_SIZE.value,
         1,
@@ -111,8 +112,10 @@ def test_zarr_manager():
 
     # Open Zarr store with Xarray
     # TODO: move to separate test
-    kwargs = {"consolidated": False}
-    file_xr = xr.open_zarr(store=f"{tempdir.name}/{cruise_name}.zarr", **kwargs)
+    # kwargs = {"consolidated": False}
+    file_xr = xr.open_zarr(
+        store=f"{tempdir.name}/{cruise_name}.zarr", consolidated=False
+    )
     print(file_xr)
 
     # for newly initialized model store all the timestamps will be 0 epoch time

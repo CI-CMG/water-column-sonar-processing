@@ -3,8 +3,6 @@ import pytest
 import xarray as xr
 import zarr
 from dotenv import find_dotenv, load_dotenv
-
-# from s3fs import S3FileSystem # TODO: shouldn't import this
 from moto import mock_aws
 from moto.moto_server.threaded_moto_server import ThreadedMotoServer
 
@@ -14,7 +12,6 @@ test_bucket = "test_bucket123"
 ip_address = "127.0.0.1"
 port = 5555
 endpoint_url = f"http://{ip_address}:{port}"
-
 
 # TODO: https://github.com/open-metadata/OpenMetadata/pull/17805#issue-2519402796
 # switch from moto to minio
@@ -75,7 +72,7 @@ def s3fs_manager_test_path(test_path):
 
 @mock_aws
 # @pytest.mark.skip(reason="no way of currently testing add_file with s3fs")
-def test_s3_map(moto_server, s3fs_manager_test_path, tmp_path):
+def test_s3_map(moto_server, tmp_path):
     s3fs_manager = S3FSManager(endpoint_url=moto_server)
     # test_bucket_name = os.environ.get("OUTPUT_BUCKET_NAME")
 
@@ -135,9 +132,7 @@ def test_s3_map(moto_server, s3fs_manager_test_path, tmp_path):
     )
 
     # --- Test S3Map Opening Zarr store with Zarr for Writing --- #
-    cruise_zarr = zarr.open(
-        store=s3_store, mode="r+"
-    )  # , synchronizer=synchronizer) # TODO: test synchronizer
+    cruise_zarr = zarr.open_group(store=s3_store, mode="r+")
     print(cruise_zarr.info)
 
     # TODO: test with actual write
@@ -150,7 +145,7 @@ def test_s3_map(moto_server, s3fs_manager_test_path, tmp_path):
     assert s3_zarr_xr.a.shape == (2, 3)
 
     # Write new dataset to subset
-    cruise_zarr["a"][0, 1] = 42
+    cruise_zarr.get_array("a")[0, 1] = 42
 
     assert s3_zarr_xr.a[0, 1].values == 42
 

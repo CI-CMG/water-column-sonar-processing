@@ -211,11 +211,15 @@ class IndexManager:
                     ):
                         # Parse date if possible e.g.: 'data/raw/Henry_B._Bigelow/HB1006/EK60/HBB-D20100723-T025105.raw'
                         # and 'data/raw/Henry_B._Bigelow/HB1802/EK60/D20180513-T150250.raw'
-                        date_substring = re.search("[D](\\d{8})", filename).group(1)
-                        time_substring = re.search("[T](\\d{6})", filename).group(1)
-                        date_string = datetime.strptime(
-                            f"{date_substring}{time_substring}", "%Y%m%d%H%M%S"
-                        )
+                        date_substring_result = re.search("[D](\\d{8})", filename)
+                        time_substring_result = re.search("[T](\\d{6})", filename)
+
+                        if date_substring_result and time_substring_result:
+                            date_substring = date_substring_result.group(1)
+                            time_substring = time_substring_result.group(1)
+                            date_string = datetime.strptime(
+                                f"{date_substring}{time_substring}", "%Y%m%d%H%M%S"
+                            )
                     else:  # otherwise use current date
                         date_string = f"{datetime.now(UTC).isoformat()[:19]}Z"
                     objects.append(
@@ -271,18 +275,18 @@ class IndexManager:
         return all_datagrams
 
     #################################################################
-    @staticmethod
-    def get_ek60_objects(df: pd.DataFrame, subset_datagrams: list) -> pd.DataFrame:
-        # for each key write datagram value to all other files in same cruise
-        for subset_datagram in subset_datagrams:
-            if subset_datagram["DATAGRAM"] == "CON0":
-                select_cruise = df.loc[df["KEY"] == subset_datagram["KEY"]][
-                    "CRUISE"
-                ].iloc[0]
-                df.loc[df["CRUISE"] == select_cruise, ["DATAGRAM"]] = subset_datagram[
-                    "DATAGRAM"
-                ]
-        return df.loc[df["DATAGRAM"] == "CON0"]
+    # @staticmethod
+    # def get_ek60_objects(df: pd.DataFrame, subset_datagrams: list) -> pd.DataFrame:
+    #     # for each key write datagram value to all other files in same cruise
+    #     for subset_datagram in subset_datagrams:
+    #         if subset_datagram["DATAGRAM"] == "CON0":
+    #             select_cruise = df.loc[df["KEY"] == subset_datagram["KEY"]][
+    #                 "CRUISE"
+    #             ].iloc[0]
+    #             df.loc[df["CRUISE"] == select_cruise, ["DATAGRAM"]] = subset_datagram[
+    #                 "DATAGRAM"
+    #             ]
+    #     return df.loc[df["DATAGRAM"] == "CON0"]
 
     #################################################################
     def get_calibration_information(

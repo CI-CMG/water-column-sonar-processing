@@ -396,7 +396,7 @@ class S3Manager:
         sensor_name,
         file_name_stem,
         output_bucket_name,  # TODO: change to just bucket_name
-    ) -> str:
+    ) -> dict:
         try:
             resource = self.s3_resource_noaa_wcsd_zarr_pds
             content_object = resource.Object(

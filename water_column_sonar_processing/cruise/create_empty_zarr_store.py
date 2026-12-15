@@ -5,8 +5,7 @@ import numpy as np
 
 from water_column_sonar_processing.aws import DynamoDBManager, S3Manager
 from water_column_sonar_processing.model import ZarrManager
-from water_column_sonar_processing.utility import Cleaner
-from water_column_sonar_processing.utility import Constants
+from water_column_sonar_processing.utility import Cleaner, Constants
 
 
 # TODO: change name to "CreateLocalEmptyZarrStore"
@@ -67,9 +66,7 @@ class CreateEmptyZarrStore:
             print(f"cruise_max_echo_range: {cruise_max_echo_range}")
 
             # [5] get number of channels
-            cruise_frequencies = [
-                float(i) for i in df["FREQUENCIES"].dropna().values.flatten()[0]
-            ]
+            cruise_frequencies = [float(i) for i in df["FREQUENCIES"].to_numpy()[0]]
 
             new_width = int(consolidated_zarr_width)
             ################################################################

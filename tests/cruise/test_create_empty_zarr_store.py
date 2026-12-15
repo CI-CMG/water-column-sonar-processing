@@ -5,6 +5,7 @@ import zarr
 from dotenv import find_dotenv, load_dotenv
 from moto import mock_aws
 from moto.server import ThreadedMotoServer
+from zarr.core.metadata import ArrayV3Metadata
 
 from water_column_sonar_processing.aws import DynamoDBManager, S3FSManager, S3Manager
 from water_column_sonar_processing.cruise import CreateEmptyZarrStore
@@ -242,27 +243,36 @@ def test_create_empty_zarr_store(create_empty_zarr_test_path, moto_server):
     zarr_store = s3fs_manager.s3_map(s3_path)
 
     # --- Open with Zarr --- #
-    root = zarr.open(store=zarr_store, mode="r", zarr_format=3)
-    assert len(root.attrs["echopype_version"].split(".")) == 3
+    root = zarr.open_group(store=zarr_store, mode="r", zarr_format=3)
+    assert len(root.metadata.attributes["echopype_version"].split(".")) == 3
 
-    assert root["Sv"].shape == (5001, 89911, 4)
-    assert root["time"].attrs["units"] == "nanoseconds since 1970-01-01"
-    assert root["time"].attrs["calendar"] == "proleptic_gregorian"
+    assert root.get_array("Sv").shape == (5001, 89911, 4)
+    assert root.get_array("time").attrs["units"] == "nanoseconds since 1970-01-01"
+    assert root.get_array("time").attrs["calendar"] == "proleptic_gregorian"
     assert (
-        root["Sv"].metadata.attributes["standard_name"]
+        root.get_array("Sv").metadata.attributes["standard_name"]
         == "volume_backscattering_strength"
     )
     assert (
         root["Sv"].metadata.attributes["standard_name"]
         == "volume_backscattering_strength"
     )
-    assert root["Sv"].metadata.dimension_names == ("depth", "time", "frequency")
+    sv_metadata = root.get_array("Sv").metadata
+    if isinstance(sv_metadata, ArrayV3Metadata):
+        assert sv_metadata.dimension_names == (
+            "depth",
+            "time",
+            "frequency",
+        )
 
     # --- Open with Xarray --- #
-    kwargs = {"consolidated": False}
-    ds = xr.open_dataset(filename_or_obj=zarr_store, engine="zarr", **kwargs)
+    ds = xr.open_dataset(
+        filename_or_obj=zarr_store,
+        engine="zarr",
+        backend_kwargs={"consolidated": False},
+    )
     # assert ds.Sv.size == 1438216356  # ~1.4 GB
-    assert set(list(ds.variables)) == {
+    assert set(ds.variables) == {
         "Sv",
         "bottom",
         "speed",

@@ -7,7 +7,6 @@ import pandas as pd
 from water_column_sonar_processing.aws import S3Manager
 from water_column_sonar_processing.utility import Cleaner
 
-
 # //  [Decimal / Places / Degrees	/ Object that can be recognized at scale / N/S or E/W at equator, E/W at 23N/S, E/W at 45N/S, E/W at 67N/S]
 #   //  0   1.0	        1° 00′ 0″	        country or large region                             111.32 km	  102.47 km	  78.71 km	43.496 km
 #   //  1	  0.1	        0° 06′ 0″         large city or district                              11.132 km	  10.247 km	  7.871 km	4.3496 km
@@ -120,7 +119,7 @@ class GeometryManager:
                     gps_df["longitude"], gps_df["latitude"]
                 ),
                 crs="epsg:4326",
-            )
+            )  # ty: ignore[no-matching-overload]
             # Note: We set np.nan to 0,0 so downstream missing values can be omitted
             # TODO: so what ends up here is dataset with corruption at null island!!!
             geo_json_line = gps_gdf.to_json()
@@ -228,7 +227,8 @@ class GeometryManager:
 
             return indices, geospatial
         except Exception as err:
-            raise RuntimeError(f"Exception encountered reading s3 GeoJSON, {err}")
+            print(err)
+            raise
 
     ############################################################################
     # COMES from the raw-to-zarr conversion

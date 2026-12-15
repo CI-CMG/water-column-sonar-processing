@@ -270,7 +270,7 @@ class ResampleRegrid:
                 # write Sv values to cruise-level-model-store
 
                 for fff in range(regrid_resample.shape[-1]):
-                    output_zarr_store["Sv"][  # ty: ignore[invalid-argument-type, invalid-assignment]
+                    output_zarr_store["Sv"][
                         : regrid_resample[:, :, fff].shape[0],
                         start_ping_time_index:end_ping_time_index,
                         fff,
@@ -303,11 +303,10 @@ class ResampleRegrid:
                 #     start_ping_time_index:end_ping_time_index
                 # ] = geospatial.dropna()["longitude"].values
                 #########################################################################
-                output_zarr_store["latitude"][  # ty: ignore[invalid-argument-type, invalid-assignment]
-                    # ty: ignore[invalid-argument-type, invalid-argument-type, invalid-assignment]
+                output_zarr_store["latitude"][
                     start_ping_time_index:end_ping_time_index
                 ] = input_xr_zarr_store.latitude.dropna(dim="ping_time").values
-                output_zarr_store["longitude"][  # ty: ignore[invalid-argument-type, invalid-assignment]
+                output_zarr_store["longitude"][
                     start_ping_time_index:end_ping_time_index
                 ] = input_xr_zarr_store.longitude.dropna(dim="ping_time").values
                 #########################################################################

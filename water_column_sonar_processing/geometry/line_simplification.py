@@ -118,7 +118,7 @@ class LineSimplification:
 
         # get distance difference
         geom = [Point(xy) for xy in zip(longitudes, latitudes)]
-        points_df = gpd.GeoDataFrame({"geometry": geom}, crs="EPSG:4326")
+        points_df = gpd.GeoDataFrame({"geometry": geom}, crs="EPSG:4326")  # ty: ignore[no-matching-overload]
         # Conversion to UTM, a rectilinear projection coordinate system where distance can be calculated with pythagorean theorem
         # an alternative could be to use EPSG 32663
         # TODO: EPSG:32663 (depreceated) --> EPSG:4087
@@ -126,7 +126,6 @@ class LineSimplification:
             epsg=3310, inplace=True
         )  # https://gis.stackexchange.com/questions/293310/finding-distance-between-two-points-with-geoseries-distance
         distance_diffs = points_df.distance(points_df.shift().geometry)
-        #
         time_diffs_ns = np.append(0, (times[1:] - times[:-1]).astype(int))
         # time_diffs_ns_sorted = np.sort(time_diffs_ns)
         # largest time diffs HB0707 [ 17. 17.93749786  21.0781271  54.82812723  85.09374797, 113.56249805 204.87500006 216. 440.68749798 544.81249818]
@@ -149,7 +148,7 @@ class LineSimplification:
         Will help remove null-island values and interpolated values between.
         """
         geom = [Point(xy) for xy in zip(longitudes, latitudes)]
-        points_df = gpd.GeoDataFrame({"geometry": geom}, crs="EPSG:4326")
+        points_df = gpd.GeoDataFrame({"geometry": geom}, crs="EPSG:4326")  # ty: ignore[no-matching-overload]
         # Conversion to UTM, a rectilinear projection coordinate system where
         # distance can be calculated with pythagorean theorem
         points_df.to_crs(epsg=3310, inplace=True)

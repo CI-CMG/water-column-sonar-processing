@@ -20,6 +20,7 @@ def teardown_module():
 def test_serializer_deserializer():
     # ---Initialize--- #
     low_level_data = {
+        # STRING = 'S', NUMBER = 'N', BINARY = 'B', STRING_SET = 'SS', NUMBER_SET = 'NS', BINARY_SET = 'BS', NULL = 'NULL', BOOLEAN = 'BOOL', MAP = 'M', LIST = 'L'
         "ACTIVE": {"BOOL": True},
         "CRC": {"N": "-1600155180"},
         "ID": {"S": "bewfv43843b"},
@@ -33,11 +34,11 @@ def test_serializer_deserializer():
 
     # To go from low-level format to python
     deserializer = dynamo_db_manager.type_deserializer
-    python_data = {k: deserializer.deserialize(v) for k, v in low_level_data.items()}
+    python_data = {k: deserializer.deserialize(v) for k, v in low_level_data.items()}  # ty: ignore[invalid-argument-type]
 
     assert python_data["ACTIVE"]
     assert python_data["CRC"] == -1600155180
-    assert python_data["ID"]
+    assert python_data["ID"] == "bewfv43843b"
     assert python_data["params"] == {"customer": "TEST", "index": 1}
     assert python_data["THIS_STATUS"] == 10
     assert python_data["TYPE"] == 22

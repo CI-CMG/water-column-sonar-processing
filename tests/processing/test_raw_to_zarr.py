@@ -184,14 +184,18 @@ def test_raw_to_zarr(moto_server, raw_to_zarr_test_path):
     zarr_store = s3fs_manager.s3_map(s3_path)
 
     # --- Open with Xarray --- #
-    kwargs = {"consolidated": False}
-    ds = xr.open_dataset(filename_or_obj=zarr_store, engine="zarr", **kwargs)
+    # kwargs = {"consolidated": False}
+    ds = xr.open_dataset(
+        filename_or_obj=zarr_store,
+        engine="zarr",
+        backend_kwargs={"consolidated": False},
+    )
     assert len(list(ds.variables)) >= 24
 
     # --- Open with Zarr --- #
-    root = zarr.open(store=zarr_store, mode="r")
-    print(root)
-    assert root["Sv"].shape == (4, 36, 2604)  # ty: ignore[unresolved-attribute, invalid-argument-type, missing-union-attribute]
+    zz = zarr.open_group(store=zarr_store, mode="r")
+    sv = zz.get_array("Sv")
+    assert sv.shape == (4, 36, 2604)
 
 
 @mock_aws
