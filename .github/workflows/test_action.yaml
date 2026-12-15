@@ -19,8 +19,8 @@ jobs:
           python-version-file: ".python-version"
           enable-cache: true
 
-      - name: Install the project
-        run: sudo apt install -y gdal-bin libgdal-dev g++
+      #      - name: Install the project
+      #        run: sudo apt install -y gdal-bin libgdal-dev
 
       - name: Install the project
         run: uv sync --locked --all-extras --dev
