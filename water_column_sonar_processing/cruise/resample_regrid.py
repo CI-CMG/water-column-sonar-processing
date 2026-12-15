@@ -1,11 +1,9 @@
 import gc
 import warnings
 from pathlib import Path
-from typing import Any
 
 import numpy as np
 import xarray as xr
-from zarr import Array
 
 from water_column_sonar_processing.aws import DynamoDBManager
 from water_column_sonar_processing.model import ZarrManager
@@ -75,7 +73,7 @@ class ResampleRegrid:
                     # TODO: for nan just skip and leave all nan's
                     select_indices = [
                         i
-                        for i in range(0, len(max_depths))
+                        for i in range(len(max_depths))
                         if max_depths[i] == select_max_depth
                     ]
 
@@ -92,7 +90,6 @@ class ResampleRegrid:
                         ping_time=input_xr.ping_time[select_indices[0]],
                     ).values
                     depths_select = depths_all[~np.isnan(depths_all)]
-                    #
                     da_select = xr.DataArray(
                         data=data_select[: len(depths_select), :],
                         dims=("depth", "time"),
@@ -145,14 +142,15 @@ class ResampleRegrid:
         try:
             zarr_manager = ZarrManager()
 
-            output_zarr_store: Array[Any] = zarr_manager.open_s3_zarr_store_with_zarr(
+            output_zarr_store = zarr_manager.open_s3_zarr_store_with_zarr(
                 ship_name=ship_name,
                 cruise_name=cruise_name,
                 sensor_name=sensor_name,
                 output_bucket_name=bucket_name,
                 endpoint_url=endpoint_url,
             )
-
+            # if output_zarr_store is Group:
+            #     print(output_zarr_store["time"])
             dynamo_db_manager = DynamoDBManager()
             cruise_df = dynamo_db_manager.get_table_as_df(
                 cruise_name=cruise_name,
@@ -200,7 +198,7 @@ class ResampleRegrid:
                 #########################################################################
                 # This is the vertical offset of the sensor related to the ocean surface
                 # See https://echopype.readthedocs.io/en/stable/data-proc-additional.html
-                if "water_level" in input_xr_zarr_store.keys():
+                if "water_level" in input_xr_zarr_store:
                     water_level = float(input_xr_zarr_store.water_level.values)
                 else:
                     water_level = 0.0
@@ -238,7 +236,7 @@ class ResampleRegrid:
                     "ping_time",
                     "range_sample",
                 }:
-                    raise Exception("Xarray dimensions are not as expected.")
+                    raise RuntimeError("Xarray dimensions are not as expected.")
 
                 # indices, geospatial = geo_manager.read_s3_geo_json(  # TODO: remove this!!!!
                 #     ship_name=ship_name,
@@ -290,9 +288,9 @@ class ResampleRegrid:
                     detected_seafloor_depths[detected_seafloor_depths == 0.0] = np.nan
                     print(f"min depth measured: {np.nanmin(detected_seafloor_depths)}")
                     print(f"max depth measured: {np.nanmax(detected_seafloor_depths)}")
-                    output_zarr_store["bottom"][  # ty: ignore[invalid-argument-type]
+                    output_zarr_store["bottom"][
                         start_ping_time_index:end_ping_time_index
-                    ] = detected_seafloor_depths  # ty: ignore[invalid-assignment]
+                    ] = detected_seafloor_depths
                 #
                 #########################################################################
                 # [5] write subset of latitude/longitude
@@ -314,7 +312,8 @@ class ResampleRegrid:
                 ] = input_xr_zarr_store.longitude.dropna(dim="ping_time").values
                 #########################################################################
         except Exception as err:
-            raise RuntimeError(f"Problem with resample_regrid, {err}")
+            print(err)
+            raise
         finally:
             print("Exiting resample_regrid.")
             # TODO: read across times and verify dataset was written?

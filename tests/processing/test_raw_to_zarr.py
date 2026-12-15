@@ -184,7 +184,8 @@ def test_raw_to_zarr(moto_server, raw_to_zarr_test_path):
     zarr_store = s3fs_manager.s3_map(s3_path)
 
     # --- Open with Xarray --- #
-    ds = xr.open_dataset(filename_or_obj=zarr_store, engine="zarr")
+    kwargs = {"consolidated": False}
+    ds = xr.open_dataset(filename_or_obj=zarr_store, engine="zarr", **kwargs)
     assert len(list(ds.variables)) >= 24
 
     # --- Open with Zarr --- #

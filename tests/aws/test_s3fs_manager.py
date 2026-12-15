@@ -37,8 +37,8 @@ def moto_server():
     # Note: pass `port=0` to get a random free port.
     server = ThreadedMotoServer(ip_address="127.0.0.1", port=0)
     server.start()
-    host, port = server.get_host_and_port()
-    yield f"http://{host}:{port}"
+    host, port_number = server.get_host_and_port()
+    yield f"http://{host}:{port_number}"
     server.stop()
 
 

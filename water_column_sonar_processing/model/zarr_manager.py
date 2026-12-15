@@ -7,7 +7,6 @@ import numpy as np
 import xarray as xr
 import zarr
 from numpy import dtype, ndarray
-from zarr import Array, Group
 from zarr.codecs import BloscCodec
 
 from water_column_sonar_processing.utility import Constants, Coordinates, Timestamp
@@ -35,6 +34,7 @@ class ZarrManager:
     @staticmethod
     def get_depth_values(
         max_echo_range: float,  # maximum depth measured from whole cruise
+        # TODO: move this into the project constants
         cruise_min_epsilon: float = 0.20,  # delta subsequent measurements
     ) -> np.ndarray[tuple]:
         # Gets the set of depth values that will be used when resampling and
@@ -49,7 +49,7 @@ class ZarrManager:
         )
 
         if np.any(np.isnan(all_cruise_depth_values)):
-            raise Exception("Problem depth values returned were NaN.")
+            raise RuntimeError("Problem depth values returned were NaN.")
 
         return all_cruise_depth_values.round(decimals=2)
 
@@ -72,7 +72,7 @@ class ZarrManager:
         try:
             print(f"Creating local zarr store, {cruise_name}.zarr for ship {ship_name}")
             if len(frequencies) != len(set(frequencies)):
-                raise Exception(
+                raise RuntimeError(
                     "Number of frequencies does not match number of channels"
                 )
 
@@ -109,12 +109,12 @@ class ZarrManager:
                 chunks=time_chunk_shape,
                 compressors=compressors,
                 fill_value=np.nan,
-                attributes=dict(
-                    calendar=Coordinates.TIME_CALENDAR.value,
-                    units=Coordinates.TIME_UNITS.value,
-                    long_name=Coordinates.TIME_LONG_NAME.value,
-                    standard_name=Coordinates.TIME_STANDARD_NAME.value,
-                ),
+                attributes={
+                    "calendar": Coordinates.TIME_CALENDAR.value,
+                    "units": Coordinates.TIME_UNITS.value,
+                    "long_name": Coordinates.TIME_LONG_NAME.value,
+                    "standard_name": Coordinates.TIME_STANDARD_NAME.value,
+                },
                 dimension_names=[Coordinates.TIME.value],
                 overwrite=True,
             )
@@ -135,11 +135,11 @@ class ZarrManager:
                 chunks=depth_chunk_shape,
                 compressors=compressors,
                 # fill_value=np.nan,
-                attributes=dict(
-                    units=Coordinates.DEPTH_UNITS.value,
-                    long_name=Coordinates.DEPTH_LONG_NAME.value,
-                    standard_name=Coordinates.DEPTH_STANDARD_NAME.value,
-                ),
+                attributes={
+                    "units": Coordinates.DEPTH_UNITS.value,
+                    "long_name": Coordinates.DEPTH_LONG_NAME.value,
+                    "standard_name": Coordinates.DEPTH_STANDARD_NAME.value,
+                },
                 dimension_names=[Coordinates.DEPTH.value],  # TODO: is this right
                 overwrite=True,
             )
@@ -155,11 +155,11 @@ class ZarrManager:
                 chunks=latitude_chunk_shape,
                 compressors=compressors,
                 fill_value=np.nan,
-                attributes=dict(
-                    units=Coordinates.LATITUDE_UNITS.value,
-                    long_name=Coordinates.LATITUDE_LONG_NAME.value,
-                    standard_name=Coordinates.LATITUDE_STANDARD_NAME.value,
-                ),
+                attributes={
+                    "units": Coordinates.LATITUDE_UNITS.value,
+                    "long_name": Coordinates.LATITUDE_LONG_NAME.value,
+                    "standard_name": Coordinates.LATITUDE_STANDARD_NAME.value,
+                },
                 dimension_names=[Coordinates.TIME.value],
                 overwrite=True,
             )
@@ -175,11 +175,11 @@ class ZarrManager:
                 chunks=longitude_chunk_shape,
                 compressors=compressors,
                 fill_value=np.nan,
-                attributes=dict(
-                    units=Coordinates.LONGITUDE_UNITS.value,
-                    long_name=Coordinates.LONGITUDE_LONG_NAME.value,
-                    standard_name=Coordinates.LONGITUDE_STANDARD_NAME.value,
-                ),
+                attributes={
+                    "units": Coordinates.LONGITUDE_UNITS.value,
+                    "long_name": Coordinates.LONGITUDE_LONG_NAME.value,
+                    "standard_name": Coordinates.LONGITUDE_STANDARD_NAME.value,
+                },
                 dimension_names=[
                     Coordinates.TIME.value
                 ],  # Note: LONGITUDE is indexed by TIME
@@ -197,11 +197,11 @@ class ZarrManager:
                 chunks=bottom_chunk_shape,
                 compressors=compressors,
                 fill_value=np.nan,
-                attributes=dict(
-                    units=Coordinates.BOTTOM_UNITS.value,
-                    long_name=Coordinates.BOTTOM_LONG_NAME.value,
-                    standard_name=Coordinates.BOTTOM_STANDARD_NAME.value,
-                ),
+                attributes={
+                    "units": Coordinates.BOTTOM_UNITS.value,
+                    "long_name": Coordinates.BOTTOM_LONG_NAME.value,
+                    "standard_name": Coordinates.BOTTOM_STANDARD_NAME.value,
+                },
                 dimension_names=[Coordinates.TIME.value],  # Note: _ is indexed by TIME
                 overwrite=True,
             )
@@ -217,11 +217,11 @@ class ZarrManager:
                 chunks=speed_chunk_shape,
                 compressors=compressors,
                 fill_value=np.nan,
-                attributes=dict(
-                    units=Coordinates.SPEED_UNITS.value,
-                    long_name=Coordinates.SPEED_LONG_NAME.value,
-                    standard_name=Coordinates.SPEED_STANDARD_NAME.value,
-                ),
+                attributes={
+                    "units": Coordinates.SPEED_UNITS.value,
+                    "long_name": Coordinates.SPEED_LONG_NAME.value,
+                    "standard_name": Coordinates.SPEED_STANDARD_NAME.value,
+                },
                 dimension_names=[Coordinates.TIME.value],  # Note: _ is indexed by TIME
                 overwrite=True,
             )
@@ -237,11 +237,11 @@ class ZarrManager:
                 chunks=distance_chunk_shape,
                 compressors=compressors,
                 fill_value=np.nan,
-                attributes=dict(
-                    units=Coordinates.DISTANCE_UNITS.value,
-                    long_name=Coordinates.DISTANCE_LONG_NAME.value,
-                    standard_name=Coordinates.DISTANCE_STANDARD_NAME.value,
-                ),
+                attributes={
+                    "units": Coordinates.DISTANCE_UNITS.value,
+                    "long_name": Coordinates.DISTANCE_LONG_NAME.value,
+                    "standard_name": Coordinates.DISTANCE_STANDARD_NAME.value,
+                },
                 dimension_names=[Coordinates.TIME.value],  # Note: _ is indexed by TIME
                 overwrite=True,
             )
@@ -256,11 +256,11 @@ class ZarrManager:
                 chunks=frequency_chunk_shape,
                 compressors=compressors,
                 # fill_value=0,
-                attributes=dict(
-                    units=Coordinates.FREQUENCY_UNITS.value,
-                    long_name=Coordinates.FREQUENCY_LONG_NAME.value,
-                    standard_name=Coordinates.FREQUENCY_STANDARD_NAME.value,
-                ),
+                attributes={
+                    "units": Coordinates.FREQUENCY_UNITS.value,
+                    "long_name": Coordinates.FREQUENCY_LONG_NAME.value,
+                    "standard_name": Coordinates.FREQUENCY_STANDARD_NAME.value,
+                },
                 dimension_names=[Coordinates.FREQUENCY.value],
                 overwrite=True,
             )
@@ -274,11 +274,11 @@ class ZarrManager:
                 chunks=sv_chunk_shape,
                 compressors=compressors,
                 fill_value=np.nan,
-                attributes=dict(
-                    units=Coordinates.SV_UNITS.value,
-                    long_name=Coordinates.SV_LONG_NAME.value,
-                    standard_name=Coordinates.SV_STANDARD_NAME.value,
-                ),
+                attributes={
+                    "units": Coordinates.SV_UNITS.value,
+                    "long_name": Coordinates.SV_LONG_NAME.value,
+                    "standard_name": Coordinates.SV_STANDARD_NAME.value,
+                },
                 dimension_names=[
                     Coordinates.DEPTH.value,
                     Coordinates.TIME.value,
@@ -303,7 +303,8 @@ class ZarrManager:
             root.attrs["tile_size"] = Constants.TILE_SIZE.value
             return zarr_path
         except Exception as err:
-            raise RuntimeError(f"Problem trying to create zarr store, {err}")
+            print(f"Problem trying to create zarr store, {err}")
+            raise
 
     # #######################################################
     # def create_zarr_store_old(
@@ -639,7 +640,7 @@ class ZarrManager:
         sensor_name: str,
         output_bucket_name: str,
         endpoint_url: str | None = None,
-    ) -> Array[Any] | Group:
+    ):
         # Mounts a Zarr store using pythons Zarr implementation. The mounted store
         #  will have read/write privileges so that store can be updated.
         print("Opening L2 Zarr store with Zarr for writing.")
@@ -660,7 +661,8 @@ class ZarrManager:
             print("Done opening store with Zarr.")
             return cruise_zarr
         except Exception as err:  # Failure
-            raise RuntimeError(f"Exception encountered opening store with Zarr, {err}")
+            print(f"error: {err}")
+            raise
 
     ###########################################################################
     @staticmethod
@@ -685,11 +687,12 @@ class ZarrManager:
                         "endpoint_url": endpoint_url,
                         "anon": True,
                     },
+                    "consolidated": False,
                 },
                 # **kwargs,
             )
             return ds
-        except Exception as err:
+        except FileNotFoundError as err:
             raise RuntimeError(f"Problem opening Zarr store in S3 as Xarray, {err}")
 
     ###########################################################################
@@ -714,13 +717,15 @@ class ZarrManager:
                     "storage_options": {
                         "endpoint_url": endpoint_url,
                         "anon": True,
-                    }
+                    },
+                    "consolidated": False,
                 },
                 # **kwargs,
             )
             return ds
         except Exception as err:
-            raise RuntimeError(f"Problem opening Zarr store in S3 as Xarray, {err}")
+            print(err)
+            raise  # RuntimeError(f"Problem opening Zarr store in S3 as Xarray, {err}")
 
     ###########################################################################
 

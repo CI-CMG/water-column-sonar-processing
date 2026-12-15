@@ -1,9 +1,8 @@
 import os
 import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime
+from datetime import UTC, datetime
 
-# import networkx as nx
 import pandas as pd
 
 from water_column_sonar_processing.aws import S3Manager
@@ -199,7 +198,7 @@ class IndexManager:
         for row in df.itertuples():
             row_split = row[1].split(os.sep)
             if len(row_split) == 6:
-                filename = os.path.basename(
+                filename: str = os.path.basename(
                     row[1]
                 )  # 'EX1608_EK60-D20161205-T040300.raw'
                 if filename.endswith(".raw"):
@@ -218,7 +217,7 @@ class IndexManager:
                             f"{date_substring}{time_substring}", "%Y%m%d%H%M%S"
                         )
                     else:  # otherwise use current date
-                        date_string = f"{datetime.utcnow().isoformat()[:19]}Z"
+                        date_string = f"{datetime.now(UTC).isoformat()[:19]}Z"
                     objects.append(
                         {
                             "KEY": row[1],

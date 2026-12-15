@@ -21,7 +21,7 @@ def get_water_level(ds):
     """
     needs to be mocked up so that's why this is broken out
     """
-    if "water_level" in ds.keys():
+    if "water_level" in ds:
         return ds.water_level.values
     else:
         return 0.0
@@ -210,12 +210,15 @@ class RawToZarr:
                 # TODO: use "coerce_increasing_time"
                 #
                 ds_sv["ping_time"] = ds_sv["ping_time"].copy(
+                    # TODO: use "check_and_correct_reversed_time" instead?!
                     data=echopype.qc.api._clean_reversed(
                         ds_sv["ping_time"].data, win_len=100
                     )
                 )
                 if echopype.qc.exist_reversed_time(ds=ds_sv, time_name="ping_time"):
-                    raise Exception("Attempt to fix reversed timestamps not resolved")
+                    raise RuntimeError(
+                        "Attempt to fix reversed timestamps not resolved"
+                    )
 
             ds_sv = ep.consolidate.add_depth(ds_sv, echodata)
 
@@ -235,7 +238,9 @@ class RawToZarr:
             else:
                 frequencies = echodata.environment.frequency_nominal.values
             if len(frequencies) != len(set(frequencies)):
-                raise Exception("Problem number of frequencies does not match channels")
+                raise ValueError(
+                    "Problem number of frequencies does not match channels"
+                )
             #################################################################
             # add gps data
             ds_sv = ep.consolidate.add_location(ds_sv, echodata)

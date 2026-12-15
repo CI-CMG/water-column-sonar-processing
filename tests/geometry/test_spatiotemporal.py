@@ -108,7 +108,6 @@ def test_add_speed_and_distance(spatiotemporal_test_path, tmp_path, moto_server)
         bucket_name=output_bucket_name,
         endpoint_url=moto_server,
     )
-    #
     assert np.mean(test_output_zarr_store.speed.values) > 16  # 16.420208
     assert np.mean(test_output_zarr_store.distance.values) > 9  # 9.899247
 
@@ -121,7 +120,7 @@ def test_add_speed_and_distance_exception():
 
     spatiotemporal = Spatiotemporal()
     # error_message = "Exception encountered writing the speed and distance, Exception encountered opening store with Zarr, The AWS Access Key Id you provided does not exist in our records."
-    with pytest.raises(RuntimeError):  # , match=error_message):
+    with pytest.raises(TypeError):  # , match=error_message):
         spatiotemporal.add_speed_and_distance(
             ship_name=ship_name,
             cruise_name=cruise_name,

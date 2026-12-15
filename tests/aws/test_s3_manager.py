@@ -150,9 +150,10 @@ def test_upload_files_with_thread_pool_executor(s3_manager_test_path):
     all_files = []
     for subdir, dirs, files in os.walk(s3_manager_test_path.joinpath("HB0707.zarr")):
         for file in files:
-            local_path: str = os.path.join(subdir, file)
+            local_path: str = os.path.join(str(subdir), str(file))
             s3_key = os.path.join(
-                object_prefix, os.path.join(subdir[subdir.find("HB0707.zarr") :], file)
+                object_prefix,
+                os.path.join(str(subdir[subdir.find("HB0707.zarr") :]), str(file)),
             )
             all_files.append([local_path, s3_key])
 

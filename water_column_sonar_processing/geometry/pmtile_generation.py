@@ -18,7 +18,7 @@ sensor_name = "EK60"
 # TODO: get pmtiles of all the evr points
 
 
-class PMTileGeneration(object):
+class PMTileGeneration:
     """
     - iterate through the zarr stores for all cruises
     - generate geojson in geopandas df, simplify linestrings
@@ -45,12 +45,12 @@ class PMTileGeneration(object):
             try:
                 zarr_store = f"{cruise_name}.zarr"
                 s3_zarr_store_path = f"{self.bucket_name}/{self.level}/{ship_name}/{cruise_name}/{sensor_name}/{zarr_store}"
-                kwargs = {"consolidated": False}
+                # kwargs = {"consolidated": False}
                 cruise = xr.open_dataset(
                     filename_or_obj=f"s3://{s3_zarr_store_path}",
                     engine="zarr",
                     storage_options={"anon": True},
-                    **kwargs,
+                    backend_kwargs={"consolidated": False},
                 )
                 width = cruise.Sv.shape[1]
                 height = cruise.Sv.shape[0]
@@ -218,9 +218,7 @@ class PMTileGeneration(object):
             geometries.append(
                 self.get_cruise_geometry(cruise_name=completed_cruise, index=jjj)
             )
-        #
         self.aggregate_geojson_into_dataframe(geoms=geometries)
-        #
         print(
             'Now run this: "tippecanoe --no-feature-limit -zg -o dataset.pmtiles -l cruises dataset.geojson --force"'
             'or this: "tippecanoe --visvalingam --no-feature-limit --no-tile-size-limit -z13 -o dataset_26.2.1.pmtiles -l cruises dataset.geojson"'

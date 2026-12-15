@@ -1,10 +1,9 @@
-import geopandas as gpd
 import numpy as np
 import pandas as pd
+from geopandas import GeoDataFrame
 from shapely.geometry import Point
 
 from water_column_sonar_processing.model import ZarrManager
-
 
 # Convert "meters per second" to "knots"
 # meters_per_second_to_knots = lambda mps_value: mps_value * 1.94384
@@ -36,8 +35,11 @@ class Spatiotemporal:
         try:
             # fix times
             times = np.array([np.datetime64(int(i), "ns") for i in times_ns])
-            geom = [Point(xy) for xy in zip(longitudes, latitudes)]
-            points_df = gpd.GeoDataFrame({"geometry": geom}, crs="EPSG:4326")
+            geometry = [Point(xy) for xy in zip(longitudes, latitudes)]
+            points_df = GeoDataFrame(
+                data=pd.DataFrame(data={"geometry": geometry}),
+                crs="EPSG:4326",
+            )
             # Conversion to a rectilinear projection coordinate system where distance can be calculated with pythagorean theorem
             # EPSG:4087, WGS 84 / World Equidistant Cylindrical
             # https://epsg.io/4087
@@ -62,9 +64,8 @@ class Spatiotemporal:
                 },
                 index=times,
             )
-            #
             return metrics_df
-        except Exception as err:
+        except ValueError as err:
             raise RuntimeError(f"Exception encountered, {err}")
 
     #######################################################
@@ -88,7 +89,6 @@ class Spatiotemporal:
             longitudes = zarr_store["longitude"][:]
             latitudes = zarr_store["latitude"][:]
             times = zarr_store["time"][:]
-            #
             metrics_df = self.compute_speed_and_distance(
                 times_ns=times,
                 latitudes=latitudes,
@@ -97,10 +97,9 @@ class Spatiotemporal:
             # Write the speed and distance to the output zarr store
             zarr_store["speed"][:] = metrics_df.speed_knots.values
             zarr_store["distance"][:] = metrics_df.distance_meters.values
-        except Exception as err:
-            raise RuntimeError(
-                f"Exception encountered writing the speed and distance, {err}"
-            )
+        except Exception as err:  # Failure
+            print(f"error: {err}")
+            raise
 
 
 ###########################################################

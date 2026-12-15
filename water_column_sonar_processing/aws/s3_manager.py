@@ -3,10 +3,8 @@ import os
 from collections.abc import Generator
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from time import sleep
-from typing import Optional
 
 import boto3
-import botocore
 from boto3.s3.transfer import TransferConfig
 from botocore.config import Config
 from botocore.exceptions import ClientError
@@ -28,7 +26,7 @@ class S3Manager:
     #####################################################################
     def __init__(
         self,
-        endpoint_url: Optional[str] = None,
+        endpoint_url: str | None = None,
     ):
         self.endpoint_url = endpoint_url
         self.s3_region = os.environ.get("AWS_REGION", default="us-east-1")
@@ -75,7 +73,6 @@ class S3Manager:
                 endpoint_url=self.endpoint_url,
             )
         )
-        #
         self.paginator = self.s3_client.get_paginator("list_objects_v2")
         self.paginator_noaa_wcsd_zarr_pds = (
             self.s3_client_noaa_wcsd_zarr_pds.get_paginator("list_objects_v2")
@@ -85,7 +82,7 @@ class S3Manager:
     # tested
     def create_bucket(
         self,
-        bucket_name: str,
+        bucket_name: str | None,
     ):
         """
         Note: this function is only really meant to be used for creating test
@@ -154,8 +151,8 @@ class S3Manager:
                     result = future.result()
                     if result:
                         all_uploads.extend([result])
-        except Exception as err:
-            raise RuntimeError(f"Problem, {err}")
+        except RuntimeError as err:
+            raise RuntimeError(f"Problem uploading files, {err}")
 
         print("Done uploading files using threading pool.")
         return all_uploads
@@ -171,7 +168,6 @@ class S3Manager:
     ) -> None:
         print("uploading model store to s3")
         try:
-            #
             print("Starting upload with thread pool executor.")
             # # 'all_files' is passed a list of lists: [[local_path, s3_key], [...], ...]
             all_files = []
@@ -193,8 +189,8 @@ class S3Manager:
                 all_files=all_files,
             )
             print("Done uploading with thread pool executor.")
-        except Exception as err:
-            raise RuntimeError(f"Problem uploading zarr store to s3, {err}")
+        except RuntimeError as err:
+            raise RuntimeError(f"Problem uploading files to s3, {err}")
 
     #####################################################################
     # tested
@@ -215,7 +211,7 @@ class S3Manager:
         try:
             s3_client_noaa_wcsd_zarr_pds.head_object(Bucket=bucket_name, Key=key_name)
             return True
-        except botocore.exceptions.ClientError as e:
+        except ClientError as e:
             if e.response["Error"]["Code"] == "404":
                 # The object does not exist.
                 return False
@@ -237,7 +233,7 @@ class S3Manager:
         # paginator = s3_client.get_paginator("list_objects_v2")
         page_iterator = self.paginator.paginate(Bucket=bucket_name, Prefix=prefix)
         for page in page_iterator:
-            if "Contents" in page.keys():
+            if "Contents" in page:
                 keys.extend([k["Key"] for k in page["Contents"]])
         return keys
 
@@ -258,14 +254,14 @@ class S3Manager:
     def __paginate_child_objects(
         self,
         bucket_name: str,
-        sub_prefix: str = None,
+        sub_prefix: str | None,
     ) -> list:
         page_iterator = self.s3_client.get_paginator("list_objects_v2").paginate(
             Bucket=bucket_name, Prefix=sub_prefix
         )
         objects = []
         for page in page_iterator:
-            if "Contents" in page.keys():
+            if "Contents" in page:
                 objects.extend(page["Contents"])
         return objects
 
@@ -275,7 +271,7 @@ class S3Manager:
         self,
         bucket_name: str,
         sub_prefix: str,
-        file_suffix: str = None,
+        file_suffix: str | None = None,
     ) -> list:
         print("Getting child objects")
         raw_files = []
@@ -338,7 +334,7 @@ class S3Manager:
             )
             # TODO: if bottom file doesn't exist, don't fail downloader
             print("downloaded file")
-        except Exception as err:
+        except ImportError as err:
             raise RuntimeError(f"Problem was encountered while downloading_file, {err}")
 
     #####################################################################
@@ -358,12 +354,11 @@ class S3Manager:
                 # An error occurred (SlowDown) when calling the DeleteObjects operation (reached max retries: 4):
                 # Please reduce your request rate.
                 sleep(0.5)
-                #
                 self.s3_client_noaa_wcsd_zarr_pds.delete_objects(
                     Bucket=bucket_name, Delete={"Objects": batch}
                 )
             print("Deleted files.")
-        except Exception as err:
+        except RuntimeError as err:
             raise RuntimeError(f"Problem was encountered while deleting objects, {err}")
 
     #####################################################################
@@ -379,7 +374,7 @@ class S3Manager:
                 Bucket=bucket_name, Key=key_name
             )
             print("Deleted file.")
-        except Exception as err:
+        except RuntimeError as err:
             raise RuntimeError(f"Problem was encountered while deleting objects, {err}")
 
     #####################################################################
@@ -389,7 +384,7 @@ class S3Manager:
             self.s3_client.put_object(
                 Bucket=bucket_name, Key=key, Body=body
             )  # "Body" can be a file
-        except Exception as err:
+        except RuntimeError as err:
             raise RuntimeError(f"Problem was encountered putting object, {err}")
 
     #####################################################################
@@ -411,7 +406,7 @@ class S3Manager:
             file_content = content_object["Body"].read().decode("utf-8")
             json_content = json.loads(file_content)
             return json_content
-        except Exception as err:
+        except RuntimeError as err:
             raise RuntimeError(f"Exception encountered reading s3 GeoJSON, {err}")
 
 

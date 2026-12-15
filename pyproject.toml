@@ -1,6 +1,6 @@
 [project]
 name = "water-column-sonar-processing"
-version = "26.12.1"
+version = "26.12.2"
 authors = [
     { name = "Rudy Klucik", email = "rudy.klucik@noaa.gov" },
 ]
@@ -19,14 +19,14 @@ classifiers = [
     "Programming Language :: Python"
 ]
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.14"
 license = "MIT"
 license-files = ["LICENSE"]
 
 # uv sync --all-groups --upgrade
 dependencies = [
     "boto3",
-    "boto3-stubs",
+    "boto3-stubs~=1.43.117",
     "botocore",
     "build",
     "echopype",
@@ -64,7 +64,7 @@ dev = [
     "pytest-cov", # uv run pytest --cov=testing_demo
     "ruff",
     "tqdm",
-    #    "ty>=0.0.96",
+    "ty",
 ]
 
 [project.urls]
@@ -75,7 +75,7 @@ Issues = "https://github.com/CI-CMG/water-column-sonar-processing/issues"
 
 [tool.bandit]
 exclude_dirs = ["tests"]
-
-[tool.pre-commit-hooks.bandit]
-exclude = ["*/tests/*"]
+#
+#[tool.pre-commit-hooks.bandit]
+#exclude = ["*/tests/*"]
 
