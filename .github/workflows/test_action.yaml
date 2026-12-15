@@ -20,6 +20,9 @@ jobs:
           enable-cache: true
 
       - name: Install the project
+        run: apt-get install -y gdal-bin libgdal-dev g++
+
+      - name: Install the project
         run: uv sync --locked --all-extras --dev
 
       - name: Build a binary wheel and a source tarball
