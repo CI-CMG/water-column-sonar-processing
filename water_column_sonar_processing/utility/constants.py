@@ -26,9 +26,14 @@ class Constants(Enum):
     SPATIOTEMPORAL_CHUNK_SIZE = int(1e6)  # int(2 ** 16) - 1024
     # TODO: create test for SPATIOTEMPORAL_CHUNK_SIZE with requirement!
 
+    # Level_0 — Raw data
     LEVEL_0 = "raw"
+    # Level_1 — File-level Zarr stores
     LEVEL_1 = "level_1"  # from bucket path
-    LEVEL_2 = "level_2a"  # updating zarr store path for zarr v3
+    # Level_2 — Cruise-level Zarr stores
+    # LEVEL_2 = "level_2a"  # updating zarr store path for zarr v3
+    LEVEL_2 = "level_2b"  # updating zarr store path for int8
+    # Level_3 — ?
     LEVEL_3 = "level_3"
 
     EK60 = "EK60"  # TODO: use for "instrument"
@@ -47,7 +52,7 @@ class Coordinates(Enum):
     PROJECT_NAME = "echofish"
 
     DEPTH = "depth"
-    DEPTH_DTYPE = "float32"
+    DEPTH_DTYPE = np.float16
     DEPTH_UNITS = "m"  # TODO: Pint? <https://pint.readthedocs.io/en/stable/>
     DEPTH_LONG_NAME = "Depth below surface"
     DEPTH_STANDARD_NAME = "depth"
@@ -81,38 +86,28 @@ class Coordinates(Enum):
     LONGITUDE_STANDARD_NAME = "longitude"
 
     BOTTOM = "bottom"
-    BOTTOM_DTYPE = np.float32
+    BOTTOM_DTYPE = np.float16
     BOTTOM_UNITS = "m"
     BOTTOM_LONG_NAME = "Detected sea floor depth"
     BOTTOM_STANDARD_NAME = "bottom"
 
     SPEED = "speed"
-    SPEED_DTYPE = np.float32
+    SPEED_DTYPE = np.float16
     SPEED_UNITS = "Knots"
     SPEED_LONG_NAME = "Nautical miles per hour"
     SPEED_STANDARD_NAME = "speed"
 
     # This is the width of each 'pixel' of the water columns
     DISTANCE = "distance"
-    DISTANCE_DTYPE = np.float32
+    DISTANCE_DTYPE = np.float16
     DISTANCE_UNITS = "m"
     DISTANCE_LONG_NAME = "GPS distance"
     DISTANCE_STANDARD_NAME = "distance"
 
     SV = "Sv"
-    SV_DTYPE = np.float32
+    # SV_DTYPE = np.float32
+    SV_DTYPE = np.float16
+    # SV_DTYPE = np.int8
     SV_UNITS = "dB"
     SV_LONG_NAME = "Volume backscattering strength (Sv re 1 m-1)"
     SV_STANDARD_NAME = "volume_backscattering_strength"
-
-
-# TODO: delete this
-# class BatchShape(Enum):
-#     """
-#     The tensor shape of a machine learning sample.
-#     """
-#
-#     DEPTH = 2
-#     TIME = 3
-#     FREQUENCY = 4
-#     BATCH_SIZE = 5

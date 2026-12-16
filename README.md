@@ -125,21 +125,12 @@ uv run pre-commit install --allow-missing-config
 uv run pre-commit install
 ```
 
-# Black
-
-https://ljvmiranda921.github.io/notebook/2018/06/21/precommits-using-black-and-flake8/
-
-```
-Settings > Black
-Execution mode: Package
-Python Interpreter: .../.venv/bin/python
-Use Black Formatter: X On Code reformat, X On Save
-```
-
 # Linting
 
 Ruff
 https://plugins.jetbrains.com/plugin/20574-ruff
+
+> uv run ty check
 
 # Colab Test
 

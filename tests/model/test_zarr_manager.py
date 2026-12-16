@@ -139,7 +139,8 @@ def test_zarr_manager():
     # )
     # assert file_xr.attrs["processing_software_version"] == current_project_version
 
-    assert file_xr.Sv.dtype == "float32"
+    # assert file_xr.Sv.dtype == "float32"
+    assert file_xr.Sv.dtype == np.int8
     assert file_xr.latitude.dtype == "float32"
     assert file_xr.longitude.dtype == "float32"
     assert file_xr.depth.dtype == "float32"

@@ -7,6 +7,7 @@ import xarray as xr
 
 from water_column_sonar_processing.aws import DynamoDBManager
 from water_column_sonar_processing.model import ZarrManager
+from water_column_sonar_processing.utility import Coordinates
 
 warnings.simplefilter("ignore", category=RuntimeWarning)
 
@@ -17,7 +18,8 @@ class ResampleRegrid:
         self,
     ):
         self.__overwrite = True
-        self.dtype = "float32"
+        # TODO: changed from float32
+        self.dtype = Coordinates.SV_DTYPE.value
 
     #################################################################
     def interpolate_data(
@@ -35,8 +37,8 @@ class ResampleRegrid:
             # add offset for the water level to the whole input xarray
             input_xr.depth.values = input_xr.depth.values + water_level
 
-            data = np.empty(
-                (  # Depth / Time / Frequency
+            data = np.zeros(  # TypeError: 'tuple' object is not callable
+                shape=(  # Depth / Time / Frequency
                     len(all_cruise_depth_values),
                     len(ping_times),
                     len(input_xr.frequency_nominal.values),
@@ -44,7 +46,8 @@ class ResampleRegrid:
                 dtype=self.dtype,
             )
 
-            data[:] = np.nan
+            if self.dtype != np.int8:
+                data[:] = np.nan
 
             regrid_resample = xr.DataArray(  # where data will be written to
                 data=data,
@@ -107,16 +110,17 @@ class ResampleRegrid:
 
                     ### write to outptut ###
                     regrid_resample.loc[  # ~150 MB for 5001x7706x4
-                        dict(
-                            time=times_select,
-                            frequency=input_xr.frequency_nominal.values[channel],
-                        )
+                        {
+                            "time": times_select,
+                            "frequency": input_xr.frequency_nominal.values[channel],
+                        }
                     ] = resampled
                     # print(f"updated {len(times_select)} ping times")
                     gc.collect()
             return regrid_resample.values.copy()
         except Exception as err:
-            raise RuntimeError(f"Problem finding the dynamodb table, {err}")
+            print(f"Problem finding the dynamodb table, {err}")
+            raise
         finally:
             gc.collect()
             print("Done interpolating dataset.")

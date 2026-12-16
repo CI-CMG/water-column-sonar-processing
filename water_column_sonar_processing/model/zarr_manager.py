@@ -273,7 +273,8 @@ class ZarrManager:
                 # data=,
                 chunks=sv_chunk_shape,
                 compressors=compressors,
-                fill_value=np.nan,
+                # fill_value=np.nan,
+                fill_value=0,
                 attributes={
                     "units": Coordinates.SV_UNITS.value,
                     "long_name": Coordinates.SV_LONG_NAME.value,
