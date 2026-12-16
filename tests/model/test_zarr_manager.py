@@ -140,13 +140,13 @@ def test_zarr_manager():
     # assert file_xr.attrs["processing_software_version"] == current_project_version
 
     # assert file_xr.Sv.dtype == "float32"
-    assert file_xr.Sv.dtype == np.int8
+    assert file_xr.Sv.dtype == np.float16  # np.int8
     assert file_xr.latitude.dtype == "float32"
     assert file_xr.longitude.dtype == "float32"
-    assert file_xr.depth.dtype == "float32"
+    assert file_xr.depth.dtype == np.float16
     assert file_xr.time.dtype == "<M8[ns]"
     assert file_xr.frequency.dtype == "uint64"
-    assert file_xr.bottom.dtype == "float32"
+    assert file_xr.bottom.dtype == np.float16
 
     # TODO: test depths
     # TODO: test compression
