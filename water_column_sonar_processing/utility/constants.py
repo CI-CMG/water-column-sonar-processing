@@ -52,7 +52,8 @@ class Coordinates(Enum):
     PROJECT_NAME = "echofish"
 
     DEPTH = "depth"
-    DEPTH_DTYPE = np.float16
+    # Changing to float16 causes depths values to repeat, need to be unique
+    DEPTH_DTYPE = np.float32
     DEPTH_UNITS = "m"  # TODO: Pint? <https://pint.readthedocs.io/en/stable/>
     DEPTH_LONG_NAME = "Depth below surface"
     DEPTH_STANDARD_NAME = "depth"
