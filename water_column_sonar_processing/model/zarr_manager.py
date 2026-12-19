@@ -35,7 +35,7 @@ class ZarrManager:
     def get_depth_values(
         max_echo_range: float,  # maximum depth measured from whole cruise
         # TODO: move this into the project constants
-        cruise_min_epsilon: float = 0.20,  # delta subsequent measurements
+        cruise_min_epsilon: float = Constants.CRUISE_MIN_EPSILON.value,  # delta subsequent measurements
     ) -> np.ndarray[tuple]:
         # Gets the set of depth values that will be used when resampling and
         # regridding the dataset to a cruise level model store.

@@ -40,6 +40,8 @@ class Constants(Enum):
     EK80 = "EK80"
     # INSTRUMENT = EK60 | EK80
 
+    CRUISE_MIN_EPSILON = 0.20
+
 
 class Coordinates(Enum):
     """
